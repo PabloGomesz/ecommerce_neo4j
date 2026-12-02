@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GrafoShop — Tecnologia que combina com você</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cg fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 12h14l-1.3 11H10.3z'/%3E%3Cpath d='M13 12v-1.5a3 3 0 0 1 6 0V12'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/loja.css">
+  <script type="module" src="/js/loja/main.js"></script>
+</head>
+<body class="pagina-loja">
+
+  <!-- cabeçalho -->
+  <header class="loja-topo">
+    <div class="faixa-aviso">
+      <span><i data-icone="caminhao"></i> Frete grátis para todo o Brasil</span>
+      <span><i data-icone="cartao"></i> Até 10x sem juros</span>
+      <span><i data-icone="escudo"></i> Compra 100% segura</span>
+    </div>
+
+    <div class="loja-topo__conteudo">
+      <a class="logo" href="#inicio"><span class="logo__marca"><i data-icone="sacola"></i></span>GrafoShop</a>
+
+      <!-- busca (faz parte do form de filtros) -->
+      <label class="busca">
+        <i data-icone="busca"></i>
+        <input class="loja-topo__busca" type="search" name="busca" form="filtros"
+               placeholder="Buscar notebooks, fones, monitores…" aria-label="Buscar produtos">
+      </label>
+
+      <div class="loja-topo__acoes">
+        <details class="menu-conta">
+          <summary>
+            <span class="menu-conta__avatar"><i data-icone="usuario"></i></span>
+            <span class="menu-conta__texto">
+              <small>Olá, <span id="usuario-nome"></span></small>
+              <strong>Minha conta</strong>
+            </span>
+          </summary>
+          <nav class="menu-conta__lista">
+            <a href="#conta/pedidos"><i data-icone="pacote"></i> Meus pedidos</a>
+            <a href="#conta/avaliacoes"><i data-icone="estrela"></i> Minhas avaliações</a>
+            <a href="#conta/dados"><i data-icone="usuario"></i> Meus dados</a>
+            <button type="button" id="btn-sair"><i data-icone="sair"></i> Sair</button>
+          </nav>
+        </details>
+
+        <a href="#carrinho" class="botao-carrinho" aria-label="Carrinho">
+          <i data-icone="carrinho"></i>
+          <span class="contador" id="contador-carrinho" hidden>0</span>
+        </a>
+      </div>
+    </div>
+
+    <nav class="categorias" id="barra-categorias" aria-label="Departamentos"></nav>
+  </header>
+
+  <main class="principal">
+
+    <!-- início -->
+    <section class="visao" id="visao-inicio" hidden>
+      <div class="hero">
+        <div class="hero__texto">
+          <span class="hero__chamada"><i data-icone="brilho"></i> Semana da tecnologia</span>
+          <h1>Tecnologia que combina<br>com o seu estilo.</h1>
+          <p>Notebooks, smartphones, periféricos e casa conectada com frete grátis
+            e parcelamento em até 10x sem juros.</p>
+          <div class="hero__acoes">
+            <button class="botao botao--escuro botao--grande" type="button" id="btn-ver-ofertas">
+              Ver produtos <i data-icone="seta_dir"></i>
+            </button>
+            <a class="botao botao--fantasma botao--grande" href="#conta/pedidos">Meus pedidos</a>
+          </div>
+        </div>
+        <div class="hero__mosaico" aria-hidden="true">
+          <div class="visual" style="--tom:#4f46e5;--tom-fundo:#eef0ff"><i data-icone="notebook"></i></div>
+          <div class="visual" style="--tom:#e11d48;--tom-fundo:#fff0f2"><i data-icone="fone"></i></div>
+          <div class="visual" style="--tom:#0284c7;--tom-fundo:#e8f5fd"><i data-icone="smartphone"></i></div>
+          <div class="visual" style="--tom:#d97706;--tom-fundo:#fff6e5"><i data-icone="casa"></i></div>
+        </div>
+      </div>
+
+      <ul class="vantagens">
+        <li><i data-icone="caminhao"></i><div><strong>Frete grátis</strong><span>Para todo o Brasil</span></div></li>
+        <li><i data-icone="cartao"></i><div><strong>10x sem juros</strong><span>No cartão de crédito</span></div></li>
+        <li><i data-icone="escudo"></i><div><strong>Compra segura</strong><span>Seus dados protegidos</span></div></li>
+        <li><i data-icone="devolucao"></i><div><strong>Devolução grátis</strong><span>Em até 7 dias</span></div></li>
+      </ul>
+
+      <section class="secao">
+        <div class="secao__cabecalho">
+          <div>
+            <h2 id="titulo-recomendados">Recomendados para você</h2>
+            <p class="texto-suave" id="subtitulo-recomendados"></p>
+          </div>
+        </div>
+        <div class="grade-cards" id="recomendados"></div>
+      </section>
+
+      <div class="catalogo" id="catalogo-topo">
+        <aside class="catalogo__filtros">
+          <form id="filtros" class="filtros">
+            <div class="filtros__titulo"><i data-icone="filtro"></i> Filtros</div>
+            <fieldset class="filtros__grupo">
+              <legend class="filtro__titulo">Departamento</legend>
+              <div class="lista-marcar" id="filtro-categorias"></div>
+            </fieldset>
+            <fieldset class="filtros__grupo">
+              <legend class="filtro__titulo">Marca</legend>
+              <div class="lista-marcar lista-marcar--rolavel" id="filtro-marcas"></div>
+            </fieldset>
+            <div class="filtros__grupo">
+              <span class="filtro__titulo">Preço</span>
+              <div class="dupla">
+                <input type="number" name="preco_min" step="50" min="0" aria-label="Preço mínimo" placeholder="Mín.">
+                <input type="number" name="preco_max" step="50" min="0" aria-label="Preço máximo" placeholder="Máx.">
+              </div>
+            </div>
+            <button type="reset" class="botao botao--fantasma botao--largo">Limpar filtros</button>
+          </form>
+        </aside>
+
+        <section>
+          <div class="catalogo__cabecalho">
+            <div>
+              <h2 id="titulo-catalogo">Todos os produtos</h2>
+              <p class="texto-suave" id="resumo-catalogo"></p>
+            </div>
+            <label class="campo campo--linha ordenar">
+              <span class="campo__rotulo">Ordenar por</span>
+              <select name="ordem" form="filtros" id="ordem"></select>
+            </label>
+          </div>
+          <div class="grade-cards" id="catalogo"></div>
+          <div class="paginacao">
+            <button class="botao botao--fantasma" id="pagina-anterior" type="button"><i data-icone="seta_esq"></i> Anterior</button>
+            <span id="pagina-atual"></span>
+            <button class="botao botao--fantasma" id="pagina-proxima" type="button">Próxima <i data-icone="seta_dir"></i></button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- página do produto (montada no produto.js) -->
+    <section class="visao" id="visao-produto" hidden></section>
+
+    <!-- carrinho -->
+    <section class="visao" id="visao-carrinho" hidden>
+      <h1 class="titulo-pagina">Meu carrinho</h1>
+      <div class="resultado" id="pedido-concluido"></div>
+      <div class="carrinho" id="carrinho-conteudo">
+        <div class="carrinho__itens painel" id="carrinho-itens"></div>
+        <aside class="carrinho__resumo painel">
+          <h3>Resumo do pedido</h3>
+          <dl class="resumo">
+            <div><dt>Produtos (<span id="resumo-itens">0</span>)</dt><dd id="resumo-subtotal">R$ 0,00</dd></div>
+            <div><dt>Frete</dt><dd class="texto-sucesso">Grátis</dd></div>
+            <div class="resumo__total"><dt>Total</dt><dd id="resumo-total">R$ 0,00</dd></div>
+          </dl>
+          <p class="texto-suave" id="resumo-parcelas"></p>
+          <button class="botao botao--primario botao--largo botao--grande" id="btn-finalizar" type="button">Finalizar compra</button>
+          <a class="botao botao--fantasma botao--largo" href="#inicio">Continuar comprando</a>
+          <p class="resumo__seguro"><i data-icone="escudo"></i> Pagamento 100% seguro</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- minha conta -->
+    <section class="visao" id="visao-conta" hidden>
+      <div class="conta">
+        <aside class="conta__menu">
+          <div class="conta__perfil">
+            <div class="avatar avatar--grande" id="conta-avatar" aria-hidden="true"></div>
+            <div>
+              <strong id="conta-nome"></strong>
+              <div class="texto-suave" id="conta-codigo"></div>
+            </div>
+          </div>
+          <nav class="conta__links">
+            <a href="#conta/pedidos" data-secao="pedidos"><i data-icone="pacote"></i> Meus pedidos</a>
+            <a href="#conta/avaliacoes" data-secao="avaliacoes"><i data-icone="estrela"></i> Minhas avaliações</a>
+            <a href="#conta/dados" data-secao="dados"><i data-icone="usuario"></i> Meus dados</a>
+          </nav>
+        </aside>
+
+        <div class="conta__conteudo">
+          <div class="conta__resumo" id="conta-resumo"></div>
+
+          <section class="conta__secao" data-secao="pedidos" hidden>
+            <h2>Meus pedidos</h2>
+            <div id="lista-pedidos"></div>
+          </section>
+
+          <section class="conta__secao" data-secao="avaliacoes" hidden>
+            <h2>Minhas avaliações</h2>
+            <div id="lista-avaliacoes"></div>
+          </section>
+
+          <section class="conta__secao" data-secao="dados" hidden>
+            <h2>Meus dados</h2>
+            <div class="colunas-2">
+              <form class="painel pilha" id="form-dados">
+                <div>
+                  <h3>Informações pessoais</h3>
+                  <p class="texto-suave">Como você aparece na loja.</p>
+                </div>
+                <label class="campo"><span class="campo__rotulo">Nome completo</span>
+                  <input name="nome" autocomplete="name" required></label>
+                <label class="campo"><span class="campo__rotulo">Código de cliente</span>
+                  <input name="codigo" disabled></label>
+                <label class="campo"><span class="campo__rotulo">Interesses</span>
+                  <select name="perfil">
+                    <option value="Gamer">Games</option>
+                    <option value="Tech">Tecnologia em geral</option>
+                    <option value="Escritorio">Escritório</option>
+                    <option value="Casa Conectada">Casa conectada</option>
+                    <option value="Audio e Video">Áudio e vídeo</option>
+                  </select></label>
+                <button class="botao botao--primario" type="submit">Salvar alterações</button>
+                <div class="resultado" id="saida-dados"></div>
+              </form>
+
+              <form class="painel pilha" id="form-senha">
+                <div>
+                  <h3>Alterar senha</h3>
+                  <p class="texto-suave">Use pelo menos 6 caracteres.</p>
+                </div>
+                <label class="campo"><span class="campo__rotulo">Senha atual</span>
+                  <input name="senha_atual" type="password" autocomplete="current-password" required></label>
+                <label class="campo"><span class="campo__rotulo">Nova senha</span>
+                  <input name="senha_nova" type="password" autocomplete="new-password" minlength="6" required></label>
+                <button class="botao botao--fantasma" type="submit">Alterar senha</button>
+                <div class="resultado" id="saida-senha"></div>
+              </form>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="rodape__conteudo">
+      <div class="rodape__marca">
+        <span class="logo"><span class="logo__marca"><i data-icone="sacola"></i></span>GrafoShop</span>
+        <p class="texto-suave">Tecnologia que combina com você.</p>
+      </div>
+      <div class="rodape__coluna">
+        <h4>Minha conta</h4>
+        <a href="#conta/pedidos">Meus pedidos</a>
+        <a href="#conta/avaliacoes">Minhas avaliações</a>
+        <a href="#conta/dados">Meus dados</a>
+      </div>
+      <div class="rodape__coluna">
+        <h4>Compre com tranquilidade</h4>
+        <span><i data-icone="caminhao"></i> Frete grátis para todo o Brasil</span>
+        <span><i data-icone="cartao"></i> Até 10x sem juros no cartão</span>
+        <span><i data-icone="devolucao"></i> Devolução grátis em até 7 dias</span>
+      </div>
+    </div>
+    <div class="rodape__base">© 2026 GrafoShop · Projeto acadêmico</div>
+  </footer>
+
+  <!-- janela de avaliação -->
+  <dialog class="janela" id="janela-avaliacao">
+    <form method="dialog" class="pilha" id="form-avaliacao">
+      <div>
+        <h3>Avaliar produto</h3>
+        <p class="texto-suave" id="avaliacao-produto"></p>
+      </div>
+      <div class="estrelas-escolha" role="radiogroup" aria-label="Nota">
+        <input type="radio" name="nota" value="5" id="nota-5"><label for="nota-5" title="Excelente">★</label>
+        <input type="radio" name="nota" value="4" id="nota-4"><label for="nota-4" title="Bom">★</label>
+        <input type="radio" name="nota" value="3" id="nota-3"><label for="nota-3" title="Regular">★</label>
+        <input type="radio" name="nota" value="2" id="nota-2"><label for="nota-2" title="Ruim">★</label>
+        <input type="radio" name="nota" value="1" id="nota-1"><label for="nota-1" title="Péssimo">★</label>
+      </div>
+      <label class="campo"><span class="campo__rotulo">Comentário (opcional)</span>
+        <textarea name="comentario" rows="3" maxlength="500" placeholder="Conte o que achou do produto"></textarea></label>
+      <div class="resultado" id="saida-avaliacao"></div>
+      <div class="janela__acoes">
+        <button class="botao botao--fantasma" value="cancelar" formnovalidate>Cancelar</button>
+        <button class="botao botao--primario" value="enviar" id="btn-enviar-avaliacao">Enviar avaliação</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="avisos" id="avisos" aria-live="polite"></div>
+</body>
+</html>

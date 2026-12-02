@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrar — GrafoShop</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cg fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 12h14l-1.3 11H10.3z'/%3E%3Cpath d='M13 12v-1.5a3 3 0 0 1 6 0V12'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/login.css">
+  <script type="module" src="/js/login.js"></script>
+</head>
+<body class="pagina-login">
+
+  <main class="login">
+    <!-- lado da marca -->
+    <section class="login__marca">
+      <a class="logo logo--claro" href="/login"><span class="logo__marca"><i data-icone="sacola"></i></span>GrafoShop</a>
+
+      <div class="login__chamada">
+        <h1>Tecnologia que combina com você.</h1>
+        <p>Notebooks, smartphones, periféricos e casa conectada, com recomendações
+          escolhidas para o seu estilo.</p>
+      </div>
+
+      <div class="login__mosaico" aria-hidden="true">
+        <span><i data-icone="notebook"></i></span>
+        <span><i data-icone="fone"></i></span>
+        <span><i data-icone="smartphone"></i></span>
+        <span><i data-icone="monitor"></i></span>
+        <span><i data-icone="casa"></i></span>
+        <span><i data-icone="mouse"></i></span>
+      </div>
+
+      <ul class="login__vantagens">
+        <li><i data-icone="caminhao"></i> Frete grátis</li>
+        <li><i data-icone="cartao"></i> 10x sem juros</li>
+        <li><i data-icone="escudo"></i> Compra segura</li>
+      </ul>
+    </section>
+
+    <!-- formulários -->
+    <section class="login__formulario">
+      <div class="login__cartao">
+        <div class="login__cabecalho">
+          <h2>Bem-vindo(a)</h2>
+          <p class="texto-suave">Entre na sua conta ou crie uma em menos de um minuto.</p>
+        </div>
+
+        <div class="alternador" role="tablist">
+          <button type="button" role="tab" class="alternador__item" data-modo="entrar" aria-selected="true">Entrar</button>
+          <button type="button" role="tab" class="alternador__item" data-modo="cadastrar" aria-selected="false">Criar conta</button>
+        </div>
+
+        <!-- entrar -->
+        <form id="form-entrar" class="pilha" data-modo="entrar">
+          <label class="campo">
+            <span class="campo__rotulo">Código de cliente</span>
+            <input name="usuario" autocomplete="username" placeholder="Ex.: CLI-001" required autofocus>
+          </label>
+          <label class="campo">
+            <span class="campo__rotulo">Senha</span>
+            <input name="senha" type="password" autocomplete="current-password" placeholder="••••••••" required>
+          </label>
+          <button class="botao botao--primario botao--largo" type="submit">Entrar <i data-icone="seta_dir"></i></button>
+          <div class="resultado" id="saida-entrar"></div>
+        </form>
+
+        <!-- criar conta -->
+        <form id="form-cadastrar" class="pilha" data-modo="cadastrar" hidden>
+          <label class="campo">
+            <span class="campo__rotulo">Nome completo</span>
+            <input name="nome" autocomplete="name" placeholder="Como devemos te chamar?" required>
+          </label>
+          <label class="campo">
+            <span class="campo__rotulo">Senha</span>
+            <input name="senha" type="password" autocomplete="new-password" minlength="6" placeholder="Mínimo de 6 caracteres" required>
+          </label>
+          <label class="campo">
+            <span class="campo__rotulo">O que você mais procura?</span>
+            <select name="perfil" required>
+              <option value="Gamer">Games</option>
+              <option value="Tech">Tecnologia em geral</option>
+              <option value="Escritorio">Escritório</option>
+              <option value="Casa Conectada">Casa conectada</option>
+              <option value="Audio e Video">Áudio e vídeo</option>
+            </select>
+          </label>
+          <button class="botao botao--primario botao--largo" type="submit">Criar conta e entrar</button>
+          <div class="resultado" id="saida-cadastrar"></div>
+          <p class="dica">Você recebe um código de cliente (ex.: <code>CLI-101</code>). É com ele que você entra das próximas vezes.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div class="avisos" id="avisos" aria-live="polite"></div>
+</body>
+</html>

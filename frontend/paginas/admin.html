@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel — GrafoShop</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f0f14'/%3E%3Cg fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 12h14l-1.3 11H10.3z'/%3E%3Cpath d='M13 12v-1.5a3 3 0 0 1 6 0V12'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <script type="module" src="/js/admin/main.js"></script>
+</head>
+<body class="painel-admin">
+
+  <!-- menu lateral -->
+  <aside class="lateral">
+    <div class="lateral__marca">
+      <span class="logo"><span class="logo__marca"><i data-icone="sacola"></i></span>GrafoShop</span>
+      <span class="selo selo--admin">admin</span>
+    </div>
+
+    <nav class="lateral__menu" aria-label="Seções do painel">
+      <p class="lateral__grupo">Loja</p>
+      <a href="#visao-geral" data-aba="visao-geral"><i data-icone="grafico"></i><span>Visão geral</span></a>
+      <a href="#produtos" data-aba="produtos"><i data-icone="pacote"></i><span>Produtos</span></a>
+      <a href="#clientes" data-aba="clientes"><i data-icone="usuarios"></i><span>Clientes</span></a>
+      <a href="#vendas" data-aba="vendas"><i data-icone="recibo"></i><span>Vendas</span></a>
+
+      <p class="lateral__grupo">Banco de dados · Trabalho II</p>
+      <a href="#modelo" data-aba="modelo"><i data-icone="grafo"></i><span>Modelo e volumetria</span></a>
+      <a href="#crud" data-aba="crud"><i data-icone="editar"></i><span>Operações CRUD</span></a>
+      <a href="#consultas" data-aba="consultas"><i data-icone="codigo"></i><span>As 10 consultas</span></a>
+      <a href="#recomendacao" data-aba="recomendacao"><i data-icone="bussola"></i><span>Recomendação e caminhos</span></a>
+      <a href="#comparacao" data-aba="comparacao"><i data-icone="balanca"></i><span>Comparação e conclusão</span></a>
+    </nav>
+
+    <!-- conexão -->
+    <details class="conexao" id="status">
+      <summary><span class="status__ponto"></span> <span class="status__texto">Conectando…</span></summary>
+      <dl class="conexao__detalhes">
+        <div><dt>Servidor</dt><dd id="conexao-servidor">—</dd></div>
+        <div><dt>Base</dt><dd id="conexao-base">—</dd></div>
+        <div><dt>Nós</dt><dd id="conexao-nos">—</dd></div>
+      </dl>
+      <button class="botao botao--fantasma botao--pequeno botao--largo" id="btn-reconectar" type="button"><i data-icone="recarregar"></i> Reconectar</button>
+    </details>
+  </aside>
+
+  <!-- conteúdo -->
+  <div class="area">
+    <header class="area__topo">
+      <div>
+        <p class="area__trilha" id="grupo-secao">Loja</p>
+        <h1 id="titulo-secao">Painel</h1>
+        <p class="texto-suave" id="subtitulo-secao"></p>
+      </div>
+      <details class="menu-usuario" id="menu-usuario">
+        <summary aria-label="Menu do administrador">
+          <span class="avatar avatar--pequeno" aria-hidden="true">AD</span>
+          <span class="area__usuario-texto"><strong>Administrador</strong><span>Painel GrafoShop</span></span>
+          <span class="menu-usuario__seta" aria-hidden="true"></span>
+        </summary>
+        <div class="menu-usuario__painel">
+          <div class="menu-usuario__cabecalho">
+            <span class="avatar" aria-hidden="true">AD</span>
+            <div><strong>Administrador</strong><span>Acesso total ao painel</span></div>
+          </div>
+          <button class="menu-usuario__item menu-usuario__item--sair" id="btn-sair" type="button"><i data-icone="sair"></i> Sair da conta</button>
+        </div>
+      </details>
+    </header>
+
+    <!-- aviso de erro de conexão -->
+    <div class="aviso-conexao" id="aviso-conexao" hidden>
+      <h2>Não foi possível conectar ao Neo4j</h2>
+      <ol>
+        <li>Confira o arquivo <code>.env</code> (URI, usuário, senha e nome da base).</li>
+        <li>Confira em <a href="https://console.neo4j.io" target="_blank" rel="noopener">console.neo4j.io</a> se a instância está <strong>Running</strong>.</li>
+        <li>Carregue a base: <code>python popular_banco.py</code></li>
+        <li>Clique em <strong>Reconectar</strong>, no rodapé do menu.</li>
+      </ol>
+      <details><summary>Detalhes técnicos</summary><pre id="aviso-conexao-detalhe"></pre></details>
+    </div>
+
+  <main class="principal">
+
+    <!-- visão geral -->
+    <section class="aba" id="aba-visao-geral" hidden>
+      <div class="metricas metricas--4" id="vg-indicadores"></div>
+      <div class="colunas-2">
+        <article class="painel">
+          <h3>Faturamento por departamento</h3>
+          <div id="vg-categorias"></div>
+        </article>
+        <article class="painel">
+          <h3>Produtos mais vendidos</h3>
+          <div id="vg-top"></div>
+        </article>
+      </div>
+      <article class="painel painel--tabela bloco-espaco">
+        <div class="painel__cabecalho">
+          <h3>Últimas vendas</h3>
+          <a class="link-seta" href="#vendas">Ver todas <i data-icone="seta_dir"></i></a>
+        </div>
+        <div id="vg-ultimas"></div>
+      </article>
+      <div id="vg-cypher"></div>
+    </section>
+
+    <!-- produtos -->
+    <section class="aba" id="aba-produtos" hidden>
+      <div class="barra-ferramentas">
+        <input type="search" id="produtos-busca" placeholder="Buscar por nome, código ou marca…" aria-label="Buscar produtos">
+        <select id="produtos-categoria" aria-label="Departamento"><option value="">Todos os departamentos</option></select>
+        <span class="texto-suave" id="produtos-total"></span>
+      </div>
+      <div id="produtos-tabela"></div>
+      <div id="produtos-cypher"></div>
+    </section>
+
+    <!-- clientes -->
+    <section class="aba" id="aba-clientes" hidden>
+      <div class="barra-ferramentas">
+        <input type="search" id="clientes-busca" placeholder="Buscar por nome ou código…" aria-label="Buscar clientes">
+        <select id="clientes-perfil" aria-label="Perfil"><option value="">Todos os perfis</option></select>
+        <span class="texto-suave" id="clientes-total"></span>
+      </div>
+      <div class="clientes">
+        <div id="clientes-tabela"></div>
+        <aside class="painel clientes__detalhe" id="clientes-detalhe">
+          <div class="detalhe__vazio">
+            <i data-icone="usuario"></i>
+            <p class="texto-suave">Selecione um cliente para ver as compras, os clientes parecidos e as recomendações dele.</p>
+          </div>
+        </aside>
+      </div>
+      <div id="clientes-cypher"></div>
+    </section>
+
+    <!-- vendas -->
+    <section class="aba" id="aba-vendas" hidden>
+      <div class="barra-ferramentas">
+        <input type="search" id="vendas-busca" placeholder="Buscar por cliente ou produto…" aria-label="Buscar vendas">
+        <span class="texto-suave" id="vendas-total"></span>
+      </div>
+      <div id="vendas-tabela"></div>
+      <div id="vendas-cypher"></div>
+    </section>
+
+    <!-- modelo e volumetria -->
+    <section class="aba" id="aba-modelo" hidden>
+      <h2>Topologia do grafo</h2>
+
+      <figure class="painel diagrama">
+        <svg viewBox="0 0 860 340" role="img" aria-label="Modelo do grafo: Cliente, Produto, Avaliacao, Categoria e Marca">
+          <defs>
+            <marker id="seta" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--cor-texto-suave)"/>
+            </marker>
+          </defs>
+          <g class="diagrama__arestas">
+            <path d="M150,118 Q285,40 418,122" class="diagrama__carrinho" marker-end="url(#seta)"/>
+            <text x="285" y="48">ADICIONOU_AO_CARRINHO</text>
+            <text x="285" y="64" class="diagrama__prop">{quantidade} · criada pela loja</text>
+
+            <line x1="175" y1="170" x2="395" y2="170" marker-end="url(#seta)"/>
+            <text x="285" y="150">COMPROU</text>
+            <text x="285" y="192" class="diagrama__prop">{data, quantidade}</text>
+
+            <line x1="150" y1="215" x2="245" y2="272" marker-end="url(#seta)"/>
+            <text x="165" y="262">AVALIOU</text>
+
+            <line x1="355" y1="272" x2="420" y2="215" marker-end="url(#seta)"/>
+            <text x="415" y="262">SOBRE</text>
+
+            <line x1="505" y1="145" x2="672" y2="76" marker-end="url(#seta)"/>
+            <text x="585" y="95">PERTENCE_A</text>
+
+            <line x1="505" y1="195" x2="673" y2="265" marker-end="url(#seta)"/>
+            <text x="585" y="260">FABRICADO_POR</text>
+          </g>
+          <g class="diagrama__nos">
+            <g class="no no--cliente"><circle cx="110" cy="170" r="65"/><text x="110" y="160">Cliente</text><text x="110" y="180" class="no__props">id, label</text><text x="110" y="196" class="no__props">tipo, perfil</text></g>
+            <g class="no no--produto"><circle cx="455" cy="170" r="60"/><text x="455" y="160">Produto</text><text x="455" y="180" class="no__props">id, label</text><text x="455" y="196" class="no__props">tipo, preco</text></g>
+            <g class="no no--avaliacao"><circle cx="300" cy="285" r="52"/><text x="300" y="275">Avaliacao</text><text x="300" y="295" class="no__props">id, nota</text><text x="300" y="310" class="no__props">comentario, data</text></g>
+            <g class="no no--categoria"><circle cx="720" cy="60" r="50"/><text x="720" y="56">Categoria</text><text x="720" y="76" class="no__props">id, label</text></g>
+            <g class="no no--marca"><circle cx="720" cy="280" r="50"/><text x="720" y="276">Marca</text><text x="720" y="296" class="no__props">id, label</text></g>
+          </g>
+        </svg>
+      </figure>
+
+      <details class="expansor">
+        <summary>Por que o modelo é este (resumo das justificativas)</summary>
+        <div class="prosa">
+          <p><strong>Categoria e Marca são nós, não propriedades de Produto.</strong>
+            Se <code>categoria</code> fosse uma string dentro de <code>Produto</code>, descobrir “outros produtos da
+            mesma categoria” exigiria varrer o catálogo comparando textos. Como nó, a categoria vira um ponto de
+            encontro: dois produtos ficam a exatamente 2 saltos um do outro. Isso é o que permite recomendar por
+            conteúdo, e não só por comportamento.</p>
+          <p><strong><code>data</code> e <code>quantidade</code> ficam na aresta <code>:COMPROU</code>.</strong>
+            São atributos <em>da ligação</em>, não do cliente nem do produto. Mantendo-os na aresta, um único salto
+            já entrega o fato comercial completo — o equivalente relacional seria uma tabela associativa
+            <code>item_pedido</code> e mais um JOIN em toda consulta.</p>
+          <p><strong><code>Avaliacao</code> virou nó, e não uma aresta com propriedades.</strong>
+            Decisão oposta à de cima, e de propósito: a avaliação tem identidade própria (um id que pode ser citado,
+            moderado, respondido) e precisa se conectar a outras entidades no futuro (respostas, denúncias, fotos).
+            A regra prática: quando a relação só descreve a ligação, ela é aresta; quando ela é uma entidade do
+            negócio por direito próprio, vira nó.</p>
+          <p><strong>Chaves <code>id</code> com constraint de unicidade.</strong>
+            Cada label tem <code>REQUIRE n.id IS UNIQUE</code>, que no Neo4j também cria o índice usado para entrar
+            no grafo. Depois do ponto de entrada, a travessia é por ponteiro direto (adjacência livre de índice) e
+            não consulta mais nenhum índice.</p>
+        </div>
+      </details>
+
+      <h2>Volumetria atual na base</h2>
+      <div class="metricas" id="modelo-metricas"></div>
+      <div class="colunas-2">
+        <div><h3>Nós (vértices)</h3><div id="modelo-nos"></div></div>
+        <div><h3>Relacionamentos (arestas)</h3><div id="modelo-arestas"></div></div>
+      </div>
+    </section>
+
+    <!-- crud -->
+    <section class="aba" id="aba-crud" hidden>
+      <p class="texto-suave">As três operações exigidas pelo enunciado, executadas direto no Neo4j. O Cypher de cada uma fica visível abaixo do formulário.</p>
+
+      <div class="colunas-3">
+        <!-- create -->
+        <article class="painel pilha">
+          <h3>Inserir <span class="selo">CREATE / MERGE</span></h3>
+          <form id="form-inserir" class="pilha">
+            <label class="campo"><span class="campo__rotulo">ID do cliente</span>
+              <input name="id" value="CLI-999" required></label>
+            <label class="campo"><span class="campo__rotulo">Nome</span>
+              <input name="nome" value="Alan Schwade" required></label>
+            <div class="dupla">
+              <label class="campo"><span class="campo__rotulo">Tipo</span>
+                <select name="tipo"><option>PF</option><option>VIP</option><option>PJ</option></select></label>
+              <label class="campo"><span class="campo__rotulo">Perfil</span>
+                <select name="perfil">
+                  <option>Gamer</option><option>Tech</option><option>Escritorio</option>
+                  <option>Casa Conectada</option><option>Audio e Video</option>
+                </select></label>
+            </div>
+            <div class="dupla">
+              <label class="campo"><span class="campo__rotulo">Produto comprado</span>
+                <select name="produto" data-lista="produtos"></select></label>
+              <label class="campo"><span class="campo__rotulo">Quantidade</span>
+                <input name="quantidade" type="number" min="1" value="1" required></label>
+            </div>
+            <button class="botao botao--primario" type="submit">Inserir</button>
+          </form>
+          <div class="resultado" id="resultado-inserir"></div>
+          <pre class="codigo"><code>MERGE (c:Cliente {id: $id})
+  ON CREATE SET c.criado_em = date()
+SET c.label = $label, c.tipo = $tipo,
+    c.perfil = $perfil
+WITH c
+MATCH (p:Produto {id: $prod_id})
+CREATE (c)-[:COMPROU {data: date(),
+       quantidade: $qtd}]->(p)</code></pre>
+          <p class="texto-suave">MERGE em vez de CREATE: só cria se não existir, garantindo idempotência se o formulário for enviado duas vezes.</p>
+        </article>
+
+        <!-- update -->
+        <article class="painel pilha">
+          <h3>Atualizar <span class="selo">SET</span></h3>
+          <form id="form-atualizar" class="pilha">
+            <label class="campo"><span class="campo__rotulo">Produto</span>
+              <select name="produto" data-lista="produtos"></select></label>
+            <label class="campo"><span class="campo__rotulo">Novo preço (R$)</span>
+              <input name="preco" type="number" min="1" step="0.01" value="399.90" required></label>
+            <button class="botao botao--primario" type="submit">Atualizar</button>
+          </form>
+          <div class="resultado" id="resultado-atualizar"></div>
+          <pre class="codigo"><code>MATCH (p:Produto {id: $id})
+WITH p, p.preco AS preco_antigo
+SET p.preco = $preco,
+    p.atualizado_em = date()
+RETURN preco_antigo, p.preco</code></pre>
+          <p class="texto-suave">O SET também acrescenta a propriedade <code>atualizado_em</code>, que não existia no nó: esquema flexível, sem ALTER TABLE.</p>
+        </article>
+
+        <!-- delete -->
+        <article class="painel pilha">
+          <h3>Remover <span class="selo">DETACH DELETE</span></h3>
+          <form id="form-remover" class="pilha">
+            <label class="campo"><span class="campo__rotulo">ID do cliente a remover</span>
+              <input name="id" value="CLI-999" list="lista-clientes" required></label>
+            <datalist id="lista-clientes"></datalist>
+            <p class="texto-suave">Remove o cliente e, junto, todas as arestas dele.</p>
+            <button class="botao botao--perigo" type="submit">Remover</button>
+          </form>
+          <div class="resultado" id="resultado-remover"></div>
+          <pre class="codigo"><code>MATCH (c:Cliente {id: $id})
+OPTIONAL MATCH (c)-[r]-()
+WITH c, c.label AS nome,
+     count(r) AS arestas
+DETACH DELETE c
+RETURN nome, arestas</code></pre>
+          <p class="texto-suave">DELETE puro falharia em um nó com arestas. O DETACH remove as ligações primeiro — é o equivalente ao ON DELETE CASCADE, só que explícito.</p>
+        </article>
+      </div>
+
+      <p class="nota">Roteiro de demonstração: inserir CLI-999, conferir na aba 1 que o total subiu, atualizar o preço de um produto, remover CLI-999 e conferir que o total voltou ao valor original. O cliente inserido aqui já consegue entrar na loja com a senha <code>cliente123</code>.</p>
+    </section>
+
+    <!-- as 10 consultas -->
+    <section class="aba" id="aba-consultas" hidden>
+      <h2>Executor das consultas obrigatórias</h2>
+
+      <table class="tabela tabela--compacta">
+        <thead><tr><th>Tipo</th><th>Exigido</th><th>Entregue</th></tr></thead>
+        <tbody>
+          <tr><td>Simples</td><td>3</td><td>3</td></tr>
+          <tr><td>Múltiplos critérios</td><td>3</td><td>3</td></tr>
+          <tr><td>Agregação</td><td>2</td><td>2</td></tr>
+          <tr><td>Avançada (Neo4j)</td><td>2</td><td>2</td></tr>
+          <tr><td>Extra — algoritmo de grafos</td><td>0</td><td>2</td></tr>
+        </tbody>
+      </table>
+
+      <div class="consultas__seletor">
+        <select id="consulta-escolha" aria-label="Consulta"></select>
+        <label class="marcar"><input type="checkbox" id="consulta-extras"> Mostrar também as 2 extras</label>
+      </div>
+
+      <div class="painel pilha">
+        <p class="nota" id="consulta-finalidade"></p>
+        <p class="texto-suave" id="consulta-resultado-esperado"></p>
+        <pre class="codigo"><code id="consulta-cypher"></code></pre>
+        <div><button class="botao botao--primario" id="consulta-executar" type="button">Executar no Neo4j</button></div>
+        <div class="resultado" id="consulta-saida"></div>
+      </div>
+
+      <details class="expansor">
+        <summary>Executar todas de uma vez (teste de sanidade)</summary>
+        <p class="texto-suave">Roda as 12 consultas em sequência e mostra quantas linhas cada uma devolveu. Útil para conferir antes da apresentação.</p>
+        <button class="botao botao--fantasma" id="consulta-sanidade" type="button">Rodar as 12 consultas</button>
+        <div class="resultado" id="consulta-sanidade-saida"></div>
+      </details>
+    </section>
+
+    <!-- recomendação e caminhos -->
+    <section class="aba" id="aba-recomendacao" hidden>
+      <article class="painel ferramenta">
+        <header class="ferramenta__cabecalho">
+          <div>
+            <h2>Motor de recomendação <span class="selo">Jaccard</span></h2>
+            <p class="texto-suave">Filtragem colaborativa: encontra clientes com compras parecidas e sugere o que eles levaram.</p>
+          </div>
+          <form id="form-recomendacao" class="ferramenta__form">
+            <label class="campo"><span class="campo__rotulo">Cliente alvo</span>
+              <input name="cliente" value="CLI-001" list="lista-clientes" required></label>
+            <button class="botao botao--primario" type="submit">Gerar recomendações</button>
+          </form>
+        </header>
+        <div class="resultado" id="recomendacao-saida"></div>
+      </article>
+
+      <article class="painel ferramenta">
+        <header class="ferramenta__cabecalho">
+          <div>
+            <h2>Caminho mais curto <span class="selo">shortestPath</span></h2>
+            <p class="texto-suave">Menor cadeia de consumo que liga dois clientes no grafo.</p>
+          </div>
+          <form id="form-caminho" class="ferramenta__form">
+            <label class="campo"><span class="campo__rotulo">Origem</span>
+              <input name="origem" value="CLI-001" list="lista-clientes" required></label>
+            <label class="campo"><span class="campo__rotulo">Destino</span>
+              <input name="destino" value="CLI-050" list="lista-clientes" required></label>
+            <label class="campo campo--saltos">
+              <span class="campo__rotulo">Máx. de saltos: <output id="caminho-saltos-valor">8</output></span>
+              <input name="max_saltos" type="range" min="2" max="10" value="8">
+            </label>
+            <button class="botao botao--primario" type="submit">Calcular caminho</button>
+          </form>
+        </header>
+        <div class="resultado" id="caminho-saida"></div>
+      </article>
+    </section>
+
+    <!-- comparação e conclusão -->
+    <section class="aba" id="aba-comparacao" hidden>
+      <h2>Neo4j (NoSQL de grafos) × Banco Relacional</h2>
+      <p class="texto-suave">Os 10 critérios cobrados pelo enunciado.</p>
+
+      <div class="tabela-rolavel">
+        <table class="tabela tabela--comparacao">
+          <thead><tr><th>Critério</th><th>Neo4j (grafos)</th><th>Relacional (SQL)</th></tr></thead>
+          <tbody>
+            <tr><th>Modelo de dados</th><td>Nós, arestas e propriedades. O relacionamento é um objeto de primeira classe, com tipo e atributos próprios.</td><td>Tabelas, tuplas e colunas. O relacionamento só existe como valor de chave estrangeira, sem atributos próprios.</td></tr>
+            <tr><th>Estrutura do esquema</th><td>Schema-optional: labels e propriedades são declarados pelo dado. Constraints são opcionais e aplicadas por label.</td><td>Esquema rígido declarado antes dos dados; qualquer mudança exige DDL.</td></tr>
+            <tr><th>Relacionamentos</th><td>Nativos, com adjacência livre de índice: cada nó guarda o ponteiro físico para seus vizinhos. Saltar é O(1) por aresta.</td><td>Chaves estrangeiras resolvidas por índice em tempo de consulta; N:N exige tabela associativa.</td></tr>
+            <tr><th>Normalização</th><td>Modelagem orientada ao acesso: a forma do grafo espelha as perguntas que o sistema faz.</td><td>Formas normais 1FN–3FN, orientadas a eliminar redundância; os JOINs são o preço pago depois.</td></tr>
+            <tr><th>Consultas</th><td>Cypher declarativo por padrão de caminho. O padrão desenha o que se procura: <code>(c)-[:COMPROU]-&gt;(p)&lt;-[:COMPROU]-(c2)</code>.</td><td>SQL com múltiplos JOINs; cada salto adicional é mais um JOIN e mais uma decisão do otimizador.</td></tr>
+            <tr><th>Flexibilidade</th><td>Adicionar :VISUALIZOU ou :ADICIONOU_AO_CARRINHO é só começar a gravar a nova aresta; nada do que existe precisa mudar.</td><td>Nova relação significa nova tabela ou ALTER TABLE, com migração e janela de manutenção.</td></tr>
+            <tr><th>Consistência</th><td>Transações ACID completas. Ponto importante: o Neo4j não é eventualmente consistente como boa parte do NoSQL.</td><td>ACID, o padrão de referência, com isolamento configurável.</td></tr>
+            <tr><th>Escalabilidade</th><td>Escala vertical bem; sharding horizontal é difícil, porque cortar um grafo muito conectado gera saltos de rede. Há réplicas de leitura e fabric.</td><td>Escala vertical, particionamento e replicação são maduros e bem documentados em qualquer SGBD relacional.</td></tr>
+            <tr><th>Complexidade de implementação</th><td>Curva de aprendizado do Cypher e, principalmente, de pensar em grafo. Ecossistema menor, menos profissionais no mercado.</td><td>Ecossistema maduro: ORMs, BI, DBAs, ferramentas de migração e mão de obra abundante.</td></tr>
+            <tr><th>Desempenho esperado</th><td>Custo proporcional ao subgrafo percorrido, não ao tamanho total da base. A recomendação de 3 saltos custa o mesmo com 10 mil ou 10 milhões de clientes.</td><td>Degrada conforme os JOINs se aprofundam e as tabelas crescem, porque cada JOIN reavalia índices sobre o conjunto inteiro.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>A mesma pergunta nas duas linguagens</h2>
+      <p class="texto-suave">“Quem comprou os mesmos produtos que o CLI-001 e o que mais comprou?”</p>
+      <div class="colunas-2">
+        <div>
+          <h3>SQL — 4 JOINs</h3>
+          <pre class="codigo"><code>SELECT p2.nome, COUNT(DISTINCT ip2.cliente_id)
+FROM item_pedido ip1
+JOIN item_pedido ip2
+  ON ip1.produto_id = ip2.produto_id
+ AND ip1.cliente_id &lt;&gt; ip2.cliente_id
+JOIN item_pedido ip3
+  ON ip3.cliente_id = ip2.cliente_id
+JOIN produto p2
+  ON p2.id = ip3.produto_id
+WHERE ip1.cliente_id = 'CLI-001'
+  AND NOT EXISTS (
+      SELECT 1 FROM item_pedido ip4
+      WHERE ip4.cliente_id = 'CLI-001'
+        AND ip4.produto_id = ip3.produto_id)
+GROUP BY p2.nome
+ORDER BY 2 DESC;</code></pre>
+        </div>
+        <div>
+          <h3>Cypher — 1 padrão de caminho</h3>
+          <pre class="codigo"><code>MATCH (c1:Cliente {id: 'CLI-001'})
+      -[:COMPROU]-&gt;(:Produto)
+      &lt;-[:COMPROU]-(c2:Cliente)
+      -[:COMPROU]-&gt;(rec:Produto)
+WHERE c1 &lt;&gt; c2
+  AND NOT (c1)-[:COMPROU]-&gt;(rec)
+RETURN rec.label,
+       count(DISTINCT c2) AS relevancia
+ORDER BY relevancia DESC;</code></pre>
+        </div>
+      </div>
+      <p class="texto-suave">Mesma semântica. A diferença é que no SQL a travessia precisa ser reconstruída com auto-JOINs sobre a tabela associativa, enquanto no Cypher ela é o próprio texto da consulta.</p>
+
+      <h2>Conclusão: o NoSQL é adequado para este sistema?</h2>
+      <div class="prosa">
+        <p><strong>Para o motor de recomendação, sim, e com folga.</strong> O problema do Trabalho I era exatamente o
+          custo de percorrer relações: “quem comprou X também comprou Y” é uma travessia de três saltos que, no
+          relacional, vira uma sequência de auto-JOINs sobre a tabela de itens de pedido e degrada conforme a base
+          cresce. No Neo4j o custo é proporcional ao subgrafo visitado: o tempo da recomendação do CLI-001 depende de
+          quantos produtos <em>ele</em> comprou, não de quantos clientes existem no banco. Somando
+          <code>shortestPath</code>, Jaccard e centralidade resolvidos dentro do SGBD, o ganho não é só de
+          desempenho — é de expressividade.</p>
+        <p><strong>Mas não é adequado para o e-commerce inteiro, e afirmar o contrário seria desonesto.</strong>
+          Estoque, faturamento, nota fiscal e conciliação financeira são problemas tabulares, com forte exigência de
+          integridade referencial, relatórios agregados sobre a base toda e obrigações fiscais — território onde o
+          relacional é melhor, e onde a dificuldade de sharding horizontal do grafo pesa contra.</p>
+        <p><strong>A resposta honesta é persistência poliglota.</strong> O relacional (ou um data warehouse)
+          continua sendo o sistema de registro das transações financeiras; o Neo4j recebe a projeção comportamental
+          desses dados — clientes, produtos, compras, avaliações — e responde às perguntas de afinidade e
+          recomendação em tempo real. Cada banco faz o que o seu modelo de dados sabe fazer bem. Escolher NoSQL aqui
+          não foi substituir o relacional: foi acrescentar a camada que o relacional resolve mal.</p>
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <div class="avisos" id="avisos" aria-live="polite"></div>
+</body>
+</html>
