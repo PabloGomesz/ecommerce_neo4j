@@ -212,3 +212,103 @@ def caminho_mais_curto(origem, destino, max_saltos):
                [n IN nodes(caminho) | {{tipo: labels(n)[0], nome: n.label}}] AS nos
     """, {"id1": origem, "id2": destino})
     return resultado[0] if resultado else None
+# Visualizador do grafo (completo, filtrado ou em tempo real)
+def _limpar_props(props):
+    if not isinstance(props, dict):
+        return {}
+    return {k: v for k, v in props.items() if k != "senha_hash"}
+
+
+def grafo(tipos=None, cliente_id="", limite=300):
+    tipos = tipos or []
+    cliente_id = (cliente_id or "").strip().upper()
+    limite = max(10, min(int(limite), 1500))
+
+    if cliente_id:
+        cypher = """
+        MATCH (c:Cliente {id: $cliente_id})
+        OPTIONAL MATCH p = (c)-[*1..2]-(viz)
+        UNWIND relationships(p) AS r
+        WITH DISTINCT r
+        WHERE $tipos = [] OR type(r) IN $tipos
+        WITH startNode(r) AS a, r, endNode(r) AS b
+        RETURN coalesce(a.id, elementId(a)) AS origem_id,
+               labels(a)[0] AS origem_tipo,
+               coalesce(a.label, a.id, 'No') AS origem_nome,
+               properties(a) AS origem_props,
+               elementId(r) AS aresta_id,
+               type(r) AS aresta_tipo,
+               properties(r) AS aresta_props,
+               coalesce(b.id, elementId(b)) AS destino_id,
+               labels(b)[0] AS destino_tipo,
+               coalesce(b.label, b.id, 'No') AS destino_nome,
+               properties(b) AS destino_props
+        LIMIT $limite
+        """
+        linhas = consultar(cypher, {"cliente_id": cliente_id, "tipos": tipos, "limite": limite})
+    else:
+        cypher = """
+        MATCH (a)-[r]->(b)
+        WHERE $tipos = [] OR type(r) IN $tipos
+        RETURN coalesce(a.id, elementId(a)) AS origem_id,
+               labels(a)[0] AS origem_tipo,
+               coalesce(a.label, a.id, 'No') AS origem_nome,
+               properties(a) AS origem_props,
+               elementId(r) AS aresta_id,
+               type(r) AS aresta_tipo,
+               properties(r) AS aresta_props,
+               coalesce(b.id, elementId(b)) AS destino_id,
+               labels(b)[0] AS destino_tipo,
+               coalesce(b.label, b.id, 'No') AS destino_nome,
+               properties(b) AS destino_props
+        LIMIT $limite
+        """
+        linhas = consultar(cypher, {"tipos": tipos, "limite": limite})
+
+    nos_dict = {}
+    arestas = []
+
+    for l in linhas:
+        nos_dict[l["origem_id"]] = {
+            "id": l["origem_id"],
+            "tipo": l["origem_tipo"] or "No",
+            "nome": l["origem_nome"],
+            "props": _limpar_props(l["origem_props"]),
+        }
+        nos_dict[l["destino_id"]] = {
+            "id": l["destino_id"],
+            "tipo": l["destino_tipo"] or "No",
+            "nome": l["destino_nome"],
+            "props": _limpar_props(l["destino_props"]),
+        }
+        arestas.append({
+            "id": l["aresta_id"],
+            "origem": l["origem_id"],
+            "destino": l["destino_id"],
+            "tipo": l["aresta_tipo"],
+            "props": _limpar_props(l["aresta_props"]),
+        })
+
+    # Inclui nos isolados (ex.: conta nova CLI-101 que ainda nao comprou nada)
+    if cliente_id and cliente_id not in nos_dict:
+        isolado = consultar(
+            "MATCH (n:Cliente {id: $id}) RETURN n.id AS id, labels(n)[0] AS tipo, "
+            "coalesce(n.label, n.id) AS nome, properties(n) AS props",
+            {"id": cliente_id},
+        )
+        for n in isolado:
+            nos_dict[n["id"]] = {**n, "props": _limpar_props(n["props"])}
+    elif not cliente_id:
+        isolados = consultar(
+            "MATCH (n) WHERE NOT (n)--() "
+            "RETURN coalesce(n.id, elementId(n)) AS id, labels(n)[0] AS tipo, "
+            "coalesce(n.label, n.id, 'No') AS nome, properties(n) AS props LIMIT 50"
+        )
+        for n in isolados:
+            nos_dict[n["id"]] = {**n, "props": _limpar_props(n["props"])}
+
+    return {
+        "nos": list(nos_dict.values()),
+        "arestas": arestas,
+        "cypher": cypher.strip(),
+    }

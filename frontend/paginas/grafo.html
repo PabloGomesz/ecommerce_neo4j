@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explorador do Grafo — GrafoShop Admin</title>
+  <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0f172a; color: #e2e8f0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    header {
+      background: #1e1b4b; border-bottom: 1px solid #312e81; padding: 10px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between;
+    }
+    .titulo { display: flex; align-items: center; gap: 12px; }
+    .titulo a { color: #a5b4fc; text-decoration: none; font-size: 13px; border: 1px solid #4338ca; padding: 5px 10px; border-radius: 6px; }
+    .titulo a:hover { background: #312e81; }
+    .titulo h1 { font-size: 16px; color: #fff; }
+    .controles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
+    input, select, button {
+      background: #1e293b; color: #f8fafc; border: 1px solid #475569;
+      padding: 6px 10px; border-radius: 6px; font-size: 13px;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button.primario { background: #4f46e5; border-color: #6366f1; }
+    button.primario:hover { background: #4338ca; }
+    button.verde { background: #059669; border-color: #10b981; }
+    button.ativo { background: #dc2626; border-color: #ef4444; }
+    .filtros {
+      background: #111827; border-bottom: 1px solid #1f2937; padding: 8px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 12.5px;
+    }
+    .filtros label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    main { flex: 1; display: flex; min-height: 0; position: relative; }
+    #canvas-grafo { flex: 1; height: 100%; background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%); }
+    aside {
+      width: 320px; background: #111827; border-left: 1px solid #1f2937;
+      padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+    }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 10px 12px; }
+    .card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8; margin-bottom: 8px; }
+    .legenda { display: flex; flex-wrap: wrap; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+    pre {
+      background: #0f172a; padding: 8px; border-radius: 6px; font-size: 11px;
+      color: #6ee7b7; white-space: pre-wrap; word-break: break-word; max-height: 190px; overflow-y: auto;
+    }
+    #log-eventos { font-size: 12px; display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow-y: auto; }
+    .evento { background: #0f172a; border-left: 3px solid #facc15; padding: 5px 8px; border-radius: 4px; }
+    .status-bar { position: absolute; bottom: 12px; left: 14px; background: rgba(15,23,42,.88); border: 1px solid #334155; padding: 6px 12px; border-radius: 8px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="titulo">
+      <a href="/admin">← Voltar ao Painel</a>
+      <h1>Explorador Visual do Grafo (Neo4j)</h1>
+    </div>
+    <div class="controles">
+      <input id="foco-cliente" type="text" placeholder="Focar cliente (ex: CLI-001)" style="width: 185px;" />
+      <select id="limite">
+        <option value="120">Até 120 arestas (rápido)</option>
+        <option value="300" selected>Até 300 arestas</option>
+        <option value="600">Até 600 arestas</option>
+        <option value="1500">Grafo completo (~1.220+)</option>
+      </select>
+      <button class="primario" id="btn-carregar">Carregar</button>
+      <button class="verde" id="btn-animar">▶ Animar formação</button>
+      <button id="btn-aovivo">● Ao vivo: OFF</button>
+      <button id="btn-fisica">Física: ON</button>
+    </div>
+  </header>
+
+  <div class="filtros">
+    <strong>Relacionamentos:</strong>
+    <label><input type="checkbox" class="chk-rel" value="COMPROU" checked /> :COMPROU</label>
+    <label><input type="checkbox" class="chk-rel" value="ADICIONOU_AO_CARRINHO" checked /> :ADICIONOU_AO_CARRINHO</label>
+    <label><input type="checkbox" class="chk-rel" value="AVALIOU" checked /> :AVALIOU</label>
+    <label><input type="checkbox" class="chk-rel" value="SOBRE" checked /> :SOBRE</label>
+    <label><input type="checkbox" class="chk-rel" value="PERTENCE_A" checked /> :PERTENCE_A</label>
+    <label><input type="checkbox" class="chk-rel" value="FABRICADO_POR" checked /> :FABRICADO_POR</label>
+  </div>
+
+  <main>
+    <div id="canvas-grafo"></div>
+    <div class="status-bar" id="status-bar">Carregando grafo...</div>
+    <aside>
+      <div class="card">
+        <h2>Legenda dos Nós</h2>
+        <div class="legenda">
+          <span class="badge" style="background:#0284c7"><span class="dot" style="background:#fff"></span>Cliente</span>
+          <span class="badge" style="background:#059669"><span class="dot" style="background:#fff"></span>Produto</span>
+          <span class="badge" style="background:#e11d48"><span class="dot" style="background:#fff"></span>Avaliacao</span>
+          <span class="badge" style="background:#d97706"><span class="dot" style="background:#fff"></span>Categoria</span>
+          <span class="badge" style="background:#7c3aed"><span class="dot" style="background:#fff"></span>Marca</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Inspeção (clique num nó ou aresta)</h2>
+        <pre id="detalhe">Clique em qualquer elemento do grafo para ver as propriedades reais do Neo4j.</pre>
+      </div>
+
+      <div class="card">
+        <h2>Eventos em Tempo Real</h2>
+        <div id="log-eventos"><span style="color:#64748b">Ative "Ao vivo" e faça uma compra ou cadastro na loja em outra aba para ver o grafo crescer na hora.</span></div>
+      </div>
+
+      <div class="card">
+        <h2>Cypher Executado</h2>
+        <pre id="cypher-box"></pre>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const CORES_NO = {
+      Cliente:   { background: "#0284c7", border: "#38bdf8" },
+      Produto:   { background: "#059669", border: "#34d399" },
+      Avaliacao: { background: "#e11d48", border: "#fb7185" },
+      Categoria: { background: "#d97706", border: "#fbbf24" },
+      Marca:     { background: "#7c3aed", border: "#a78bfa" },
+    };
+
+    const CORES_ARESTA = {
+      COMPROU: "#10b981",
+      ADICIONOU_AO_CARRINHO: "#818cf8",
+      AVALIOU: "#fb7185",
+      SOBRE: "#f43f5e",
+      PERTENCE_A: "#f59e0b",
+      FABRICADO_POR: "#a78bfa",
+    };
+
+    const nodesDS = new vis.DataSet([]);
+    const edgesDS = new vis.DataSet([]);
+    let fisicaAtiva = true;
+    let timerAoVivo = null;
+    let timerAnimacao = null;
+
+    const network = new vis.Network(
+      document.getElementById("canvas-grafo"),
+      { nodes: nodesDS, edges: edgesDS },
+      {
+        nodes: {
+          shape: "dot",
+          size: 16,
+          font: { color: "#f8fafc", size: 11 },
+          borderWidth: 2,
+        },
+        edges: {
+          arrows: { to: { enabled: true, scaleFactor: 0.6 } },
+          font: { color: "#94a3b8", size: 9, strokeWidth: 0, align: "top" },
+          smooth: { type: "dynamic" },
+        },
+        physics: {
+          stabilization: { iterations: 120 },
+          barnesHut: { gravitationalConstant: -3500, springLength: 110, damping: 0.25 },
+        },
+        interaction: { hover: true, tooltipDelay: 120 },
+      }
+    );
+
+    function formatarNo(n, destaque = false) {
+      const cor = CORES_NO[n.tipo] || { background: "#475569", border: "#94a3b8" };
+      const labelCurta = n.nome.length > 20 ? n.nome.slice(0, 18) + "…" : n.nome;
+      return {
+        id: n.id,
+        label: n.tipo === "Avaliacao" ? `★ ${n.props.nota || ""}` : labelCurta,
+        title: `${n.tipo}: ${n.nome} (${n.id})`,
+        size: n.tipo === "Categoria" || n.tipo === "Marca" ? 22 : (n.tipo === "Avaliacao" ? 11 : 16),
+        color: destaque ? { background: "#facc15", border: "#fef08a" } : cor,
+        borderWidth: destaque ? 4 : 2,
+        _raw: n,
+      };
+    }
+
+    function formatarAresta(a, destaque = false) {
+      return {
+        id: a.id,
+        from: a.origem,
+        to: a.destino,
+        label: a.tipo === "ADICIONOU_AO_CARRINHO" ? "CARRINHO" : a.tipo,
+        dashes: a.tipo === "ADICIONOU_AO_CARRINHO",
+        width: destaque ? 4 : (a.tipo === "ADICIONOU_AO_CARRINHO" ? 2.5 : 1.3),
+        color: { color: destaque ? "#facc15" : (CORES_ARESTA[a.tipo] || "#64748b"), opacity: 0.85 },
+        _raw: a,
+      };
+    }
+
+    function logEvento(texto) {
+      const box = document.getElementById("log-eventos");
+      if (box.firstElementChild && !box.firstElementChild.classList.contains("evento")) box.innerHTML = "";
+      const div = document.createElement("div");
+      div.className = "evento";
+      div.textContent = `[${new Date().toLocaleTimeString()}] ${texto}`;
+      box.prepend(div);
+    }
+
+    async function buscarGrafo() {
+      const params = new URLSearchParams();
+      document.querySelectorAll(".chk-rel:checked").forEach(c => params.append("tipo", c.value));
+      const cliente = document.getElementById("foco-cliente").value.trim();
+      if (cliente) params.set("cliente", cliente);
+      params.set("limite", document.getElementById("limite").value);
+
+      const resp = await fetch(`/api/admin/grafo?${params.toString()}`);
+      if (resp.status === 401 || resp.status === 403) { window.location.href = "/login"; return null; }
+      return await resp.json();
+    }
+
+    async function carregar(incremental = false) {
+      if (timerAnimacao) { clearInterval(timerAnimacao); timerAnimacao = null; }
+      const dados = await buscarGrafo();
+      if (!dados) return;
+
+      document.getElementById("cypher-box").textContent = dados.cypher;
+      document.getElementById("status-bar").textContent =
+        `Exibindo ${dados.nos.length} nós e ${dados.arestas.length} arestas` +
+        (timerAoVivo ? " • Monitorando ao vivo (3s)" : "");
+
+      if (!incremental) {
+        nodesDS.clear();
+        edgesDS.clear();
+        nodesDS.add(dados.nos.map(n => formatarNo(n, false)));
+        edgesDS.add(dados.arestas.map(a => formatarAresta(a, false)));
+        return;
+      }
+
+      // Atualização incremental (não reinicia o zoom nem as posições!)
+      const novosNosIds = new Set(dados.nos.map(n => n.id));
+      const novasArestasIds = new Set(dados.arestas.map(a => a.id));
+
+      nodesDS.getIds().forEach(id => {
+        if (!novosNosIds.has(id)) { nodesDS.remove(id); logEvento(`Nó removido: ${id}`); }
+      });
+      edgesDS.getIds().forEach(id => {
+        if (!novasArestasIds.has(id)) { edgesDS.remove(id); logEvento(`Aresta removida`); }
+      });
+
+      dados.nos.forEach(n => {
+        if (!nodesDS.get(n.id)) {
+          nodesDS.add(formatarNo(n, true));
+          logEvento(`Novo nó ${n.tipo}: ${n.nome} (${n.id})`);
+          setTimeout(() => { if (nodesDS.get(n.id)) nodesDS.update(formatarNo(n, false)); }, 4500);
+        }
+      });
+
+      dados.arestas.forEach(a => {
+        if (!edgesDS.get(a.id)) {
+          edgesDS.add(formatarAresta(a, true));
+          logEvento(`Nova aresta :${a.tipo} (${a.origem} → ${a.destino})`);
+          setTimeout(() => { if (edgesDS.get(a.id)) edgesDS.update(formatarAresta(a, false)); }, 4500);
+        }
+      });
+    }
+
+    async function animarFormacao() {
+      if (timerAnimacao) { clearInterval(timerAnimacao); timerAnimacao = null; }
+      const dados = await buscarGrafo();
+      if (!dados) return;
+
+      document.getElementById("cypher-box").textContent = dados.cypher;
+      nodesDS.clear();
+      edgesDS.clear();
+
+      // Ordena em camadas lógicas de formação do e-commerce
+      const ordemTipos = { Categoria: 1, Marca: 2, Produto: 3, Cliente: 4, Avaliacao: 5 };
+      const nosOrdenados = [...dados.nos].sort((a, b) => (ordemTipos[a.tipo] || 9) - (ordemTipos[b.tipo] || 9));
+      const fila = [];
+
+      nosOrdenados.forEach(n => fila.push({ kind: "no", item: n }));
+      dados.arestas.forEach(a => fila.push({ kind: "aresta", item: a }));
+
+      let idx = 0;
+      const lote = Math.max(2, Math.ceil(fila.length / 45));
+      timerAnimacao = setInterval(() => {
+        const fatia = fila.slice(idx, idx + lote);
+        fatia.forEach(el => {
+          if (el.kind === "no") nodesDS.add(formatarNo(el.item, false));
+          else edgesDS.add(formatarAresta(el.item, false));
+        });
+        idx += lote;
+        document.getElementById("status-bar").textContent =
+          `Formando grafo... ${nodesDS.length}/${dados.nos.length} nós | ${edgesDS.length}/${dados.arestas.length} arestas`;
+        if (idx >= fila.length) {
+          clearInterval(timerAnimacao);
+          timerAnimacao = null;
+          document.getElementById("status-bar").textContent =
+            `Formação concluída: ${dados.nos.length} nós e ${dados.arestas.length} arestas`;
+        }
+      }, 120);
+    }
+
+    network.on("click", (params) => {
+      const box = document.getElementById("detalhe");
+      if (params.nodes.length) {
+        const no = nodesDS.get(params.nodes[0])._raw;
+        box.textContent = JSON.stringify({ tipo: no.tipo, id: no.id, propriedades: no.props }, null, 2);
+      } else if (params.edges.length) {
+        const ar = edgesDS.get(params.edges[0])._raw;
+        box.textContent = JSON.stringify({ relacionamento: ar.tipo, origem: ar.origem, destino: ar.destino, propriedades: ar.props }, null, 2);
+      }
+    });
+
+    document.getElementById("btn-carregar").addEventListener("click", () => carregar(false));
+    document.getElementById("btn-animar").addEventListener("click", animarFormacao);
+
+    document.getElementById("btn-aovivo").addEventListener("click", (e) => {
+      if (timerAoVivo) {
+        clearInterval(timerAoVivo);
+        timerAoVivo = null;
+        e.target.textContent = "● Ao vivo: OFF";
+        e.target.classList.remove("ativo");
+      } else {
+        timerAoVivo = setInterval(() => carregar(true), 3000);
+        e.target.textContent = "● Ao vivo: ON";
+        e.target.classList.add("ativo");
+        carregar(true);
+      }
+    });
+
+    document.getElementById("btn-fisica").addEventListener("click", (e) => {
+      fisicaAtiva = !fisicaAtiva;
+      network.setOptions({ physics: { enabled: fisicaAtiva } });
+      e.target.textContent = `Física: ${fisicaAtiva ? "ON" : "OFF"}`;
+    });
+
+    carregar(false);
+  </script>
+</body>
+</html>

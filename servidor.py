@@ -502,6 +502,23 @@ def admin_caminho():
         raise ErroDeRequisicao("O máximo de saltos deve ficar entre 2 e 10.")
     return jsonify(admin.caminho_mais_curto(origem, destino, max_saltos))
 
+@app.get("/admin/grafo")
+def pagina_admin_grafo():
+    usuario = usuario_logado()
+    if not usuario or usuario["papel"] != "admin":
+        return redirect("/login")
+    return pagina("grafo")
+
+@app.get("/api/admin/grafo")
+@exigir_papel("admin")
+def admin_grafo():
+    tipos = request.args.getlist("tipo")
+    cliente = request.args.get("cliente", "").strip()
+    try:
+        limite = int(request.args.get("limite", 300))
+    except ValueError:
+        raise ErroDeRequisicao("Limite inválido.")
+    return jsonify(admin.grafo(tipos=tipos, cliente_id=cliente, limite=limite))
 
 if __name__ == "__main__":
     if not autenticacao.ADMIN_SENHA:
